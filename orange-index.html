@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Red Social Orange 🍊 - Amigos & Búsqueda</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #fff7e6;
+    margin: 0; padding: 0;
+    color: #333;
+  }
+  header {
+    background-color: #ff7f27;
+    color: white;
+    text-align: center;
+    padding: 15px 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  #login, #register, #main, #profile, #usersList, #friendsRequests {
+    max-width: 600px;
+    margin: 30px auto;
+    background: white;
+    padding: 20px 25px;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(255,127,39,0.25);
+  }
+  h2, h3, h4 {
+    color: #ff7f27;
+    margin-top: 0;
+  }
+  input, button, textarea, select {
+    width: 100%;
+    margin: 12px 0 15px 0;
+    padding: 12px 15px;
+    border-radius: 8px;
+    border: 1.5px solid #ff9a4d;
+    font-size: 1rem;
+    font-family: inherit;
+    box-sizing: border-box;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 60px;
+  }
+  button {
+    background-color: #ff7f27;
+    border: none;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  button:hover {
+    background-color: #e67100;
+  }
+  .logout-btn {
+    background-color: #ff4c00;
+  }
+  .logout-btn:hover {
+    background-color: #cc3a00;
+  }
+  .post {
+    border: 1px solid #ffb07a;
+    margin: 20px 0;
+    padding: 15px 20px;
+    border-radius: 10px;
+    position: relative;
+    background: #fff3e6;
+    box-shadow: 0 3px 7px rgba(255,127,39,0.2);
+  }
+  .post strong {
+    font-size: 1.1rem;
+    color: #d35400;
+  }
+  .post img.post-image {
+    max-width: 100%;
+    border-radius: 10px;
+    margin-top: 12px;
+  }
+  .comment-section {
+    margin-top: 15px;
+  }
+  .comment {
+    background: #fef3e6;
+    padding: 6px 10px;
+    margin: 6px 0;
+    border-radius: 6px;
+    font-size: 0.95rem;
+  }
+  .like-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.25em;
+    color: #888;
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    user-select: none;
+    transition: color 0.3s ease;
+  }
+  .like-btn.liked {
+    color: #ff3b3b;
+  }
+  #profile img {
+    max-width: 140px;
+    border-radius: 50%;
+    display: block;
+    margin: 12px auto 8px;
+    border: 3px solid #ff7f27;
+  }
+  #profile input[type=file] {
+    padding: 3px 5px;
+    border: none;
+    border-radius: 6px;
+    background: #ffecd1;
+    margin-top: 0;
+  }
+  #usersList ul, #searchResults ul {
+    list-style: none;
+    padding-left: 0;
+  }
+  #usersList li, #searchResults li {
+    display: flex;
+    align-items: center;
+    margin: 12px 0;
+    border-bottom: 1px solid #ffd9b3;
+    padding-bottom: 10px;
+  }
+  #usersList img, #searchResults img {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    margin-right: 15px;
+    border: 2px solid #ff7f27;
+  }
+  #usersList button.follow-btn, #searchResults button.invite-btn {
+    margin-left: auto;
+    padding: 6px 15px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  #friendsRequests ul {
+    list-style: none;
+    padding-left: 0;
+  }
+  #friendsRequests li {
+    display: flex;
+    align-items: center;
+    margin: 10px 0;
+  }
+  #friendsRequests img {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    margin-right: 15px;
+    border: 2px solid #ff7f27;
+  }
+  #friendsRequests button {
+    margin-left: auto;
+    padding: 6px 15px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  small.post-time {
+    color: #b35000;
+    font-size: 0.85rem;
+  }
+  .comment-section {
+    max-height: 160px;
+    overflow-y: auto;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Red Social Orange 🍊</h1>
+</header>
+
+<!-- Registro -->
+<div id="register">
+  <h2>Registrarse</h2>
+  <input type="text" id="regUser" placeholder="Usuario" />
+  <input type="password" id="regPass" placeholder="Contraseña" />
+  <button onclick="register()">Crear cuenta</button>
+  <p>¿Ya tienes cuenta? <a href="#" onclick="showLogin()">Inicia sesión</a></p>
+</div>
+
+<!-- Login -->
+<div id="login" style="display:none;">
+  <h2>Iniciar Sesión</h2>
+  <input type="text" id="loginUser" placeholder="Usuario" />
+  <input type="password" id="loginPass" placeholder="Contraseña" />
+  <button onclick="login()">Entrar</button>
+  <p>¿No tienes cuenta? <a href="#" onclick="showRegister()">Regístrate</a></p>
+</div>
+
+<!-- Perfil -->
+<div id="profile" style="display:none;">
+  <h2>Mi Perfil</h2>
+  <img id="profilePic" src="" alt="Foto de perfil" />
+  <input type="file" id="profileImageInput" accept="image/*" />
+  <input type="text" id="profileName" placeholder="Nombre" />
+  <textarea id="profileBio" placeholder="Biografía"></textarea>
+  <button onclick="saveProfile()">Guardar perfil</button>
+  <button onclick="backToMain()">Volver</button>
+</div>
+
+<!-- Sección de solicitudes de amistad -->
+<div id="friendsRequests" style="display:none;">
+  <h3>Solicitudes de amistad</h3>
+  <ul id="requestsList"></ul>
+  <button onclick="backToMain()">Volver al feed</button>
+</div>
+
+<!-- Buscador de usuarios -->
+<div id="usersList" style="display:none;">
+  <h3>Buscar usuarios</h3>
+  <input type="text" id="searchUserInput" placeholder="Escribe para buscar..." oninput="searchUsers()" autocomplete="off" />
+  <div id="searchResults"></div>
+  <button onclick="backToMain()">Volver al feed</button>
+</div>
+
+<!-- Main App -->
+<div id="main" style="display:none;">
+  <div style="display:flex; justify-content: space-between; align-items: center;">
+    <h2>¡Bienvenido, <span id="username"></span>!</h2>
+    <button onclick="logout()" class="logout-btn" style="width: auto; padding: 8px 15px;">Cerrar sesión</button>
+  </div>
+  <button onclick="showProfile()" style="width: 100%; margin-bottom: 10px;">Editar perfil</button>
+  <button onclick="showUsersList()" style="width: 100%; margin-bottom: 10px;">Buscar usuarios 👥</button>
+  <button onclick="showFriendsRequests()" style="width: 100%; margin-bottom: 10px;">Solicitudes de amistad 🔔</button>
+
+  <h3>Crear publicación</h3>
+  <textarea id="postText" placeholder="¿Qué estás pensando?"></textarea>
+  <input type="file" id="postImageInput" accept="image/*" />
+  <button onclick="createPost()">Publicar</button>
+
+  <h3>Feed de publicaciones</h3>
+  <div id="feed"></div>
+</div>
+
+<script>
+  // Usuarios ficticios para demo
+  const fakeUsers = [
+    {user: "maria", name: "María Gómez", img:"https://randomuser.me/api/portraits/women/44.jpg"},
+    {user: "juan", name: "Juan Pérez", img:"https://randomuser.me/api/portraits/men/45.jpg"},
+    {user: "ana", name: "Ana López", img:"https://randomuser.me/api/portraits/women/46.jpg"},
+  ];
+
+  // Registro
+  function register() {
+    const user = document.getElementById("regUser").value.trim();
+    const pass = document.getElementById("regPass").value.trim();
+    if(!user || !pass) return alert("Completa usuario y contraseña.");
+    if(fakeUsers.some(u => u.user === user) || localStorage.getItem("orange_user_" + user)) {
+      return alert("El usuario ya existe.");
+    }
+    localStorage.setItem("orange_user_" + user, JSON.stringify({user, pass}));
+    alert("Registro exitoso, inicia sesión.");
+    showLogin();
+  }
+
+  // Login
+  function login() {
+    const user = document.getElementById("loginUser").value.trim();
+    const pass = document.getElementById("loginPass").value.trim();
+    if(!user || !pass) return alert("Completa usuario y contraseña.");
+    let storedUser = null;
+    if(fakeUsers.some(u => u.user === user)) {
+      // Usuarios ficticios no necesitan pass para demo
+      storedUser = {user, pass: "demo"};
+    } else {
+      const lsUser = localStorage.getItem("orange_user_" + user);
+      if(!lsUser) return alert("Usuario no encontrado.");
+      storedUser = JSON.parse(lsUser);
+      if(storedUser.pass !== pass) return alert("Contraseña incorrecta.");
+    }
+    sessionStorage.setItem("orange_logged", user);
+    loadApp();
+  }
+
+  // Mostrar login y ocultar registro
+  function showLogin() {
+    document.getElementById("register").style.display = "none";
+    document.getElementById("login").style.display = "block";
+  }
+
+  // Mostrar registro y ocultar login
+  function showRegister() {
+    document.getElementById("login").style.display = "none";
+    document.getElementById("register").style.display = "block";
+  }
+
+  // Cerrar sesión
+  function logout() {
+    sessionStorage.removeItem("orange_logged");
+    location.reload();
+  }
+
+  // Mostrar app principal
+  function loadApp() {
+    const user = sessionStorage.getItem("orange_logged");
+    if(!user) return;
+    document.getElementById("login").style.display = "none";
+    document.getElementById("register").style.display = "none";
+    document.getElementById("profile").style.display = "none";
+    document.getElementById("usersList").style.display = "none";
+    document.getElementById("friendsRequests").style.display = "none";
+    document.getElementById("main").style.display = "block";
+    document.getElementById("username").textContent = user;
+    loadFeed();
+  }
+
+  // Volver a main
+  function backToMain() {
+    document.getElementById("profile").style.display = "none";
+    document.getElementById("usersList").style.display = "none";
+    document.getElementById("friendsRequests").style.display = "none";
+    document.getElementById("main").style.display = "block";
+    loadFeed();
+  }
+
+  // Perfil editable
+  const profilePicEl = document.getElementById("profilePic");
+  const profileNameInput = document.getElementById("profileName");
+  const profileBioInput = document.getElementById("profileBio");
+  const profileImageInput = document.getElementById("profileImageInput");
+
+  function showProfile() {
+    document.getElementById("main").style.display = "none";
+    document.getElementById("profile").style.display = "block";
+    document.getElementById("usersList").style.display = "none";
+    document.getElementById("friendsRequests").style.display = "none";
+    loadProfile();
+  }
+
+  // Cargar perfil
+  function loadProfile() {
+    const user = sessionStorage.getItem("orange_logged");
+    const profile = JSON.parse(localStorage.getItem(`orange_profile_${user}`) || '{}');
+    profilePicEl.src = profile.profilePic || "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+    profileNameInput.value = profile.name || user;
+    profileBioInput.value = profile.bio || "";
+  }
+
+  // Cambiar imagen perfil al seleccionar archivo
+  profileImageInput.addEventListener("change", () => {
+    const file = profileImageInput.files[0];
+    if(file) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        profilePicEl.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  // Guardar perfil
+  function saveProfile() {
+    const user = sessionStorage.getItem("orange_logged");
+    const profile = {
+      profilePic: profilePicEl.src,
+      name: profileNameInput.value.trim() || user,
+      bio: profileBioInput.value.trim()
+    };
+    localStorage.setItem(`orange_profile_${user}`, JSON.stringify(profile));
+    alert("Perfil guardado.");
+    backToMain();
+  }
+
+  // Posts
+  function createPost() {
+    const text = document.getElementById("postText").value.trim();
+    const imageInput = document.getElementById("postImageInput");
+    if(!text && imageInput.files.length === 0) return alert("Agrega texto o imagen.");
+    const user = sessionStorage.getItem("orange_logged");
+    const posts = JSON.parse(localStorage.getItem("orange_posts") || "[]");
+    if(imageInput.files.length > 0) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        posts.unshift({
+          user,
+          text,
+          image: e.target.result,
+          comments: [],
+          likes: [],
+          createdAt: Date.now()
+        });
+        localStorage.setItem("orange_posts", JSON.stringify(posts));
+        document.getElementById("postText").value = "";
+        imageInput.value = "";
+        loadFeed();
+      };
+      reader.readAsDataURL(imageInput.files[0]);
+    } else {
+      posts.unshift({
+        user,
+        text,
+        image: null,
+        comments: [],
+        likes: [],
+        createdAt: Date.now()
+      });
+      localStorage.setItem("orange_posts", JSON.stringify(posts));
+      document.getElementById("postText").value = "";
+      loadFeed();
+    }
+  }
+
+  // Mostrar feed con posts de amigos y propios
+  function loadFeed() {
+    const feed = document.getElementById("feed");
+    feed.innerHTML = "";
+    const posts = JSON.parse(localStorage.getItem("orange_posts") || "[]");
+    const user = sessionStorage.getItem("orange_logged");
+    const friends = getFriends(user);
+
+    // Filtrar posts solo de amigos y propio usuario
+    const visiblePosts = posts.filter(p => p.user === user || friends.includes(p.user));
+
+    if(visiblePosts.length === 0) {
+      feed.innerHTML = "<p>No hay publicaciones para mostrar.</p>";
+      return;
+    }
+
+    visiblePosts.forEach((post, index) => {
+      const profile = getUserProfile(post.user);
+      const liked = post.likes.includes(user);
+      const postTime = new Date(post.createdAt).toLocaleString();
+
+      const div = document.createElement("div");
+      div.className = "post";
+      div.innerHTML = `
+        <strong>${profile.name} (@${post.user})</strong> <small class="post-time">${postTime}</small>
+        ${post.image ? `<img class="post-image" src="${post.image}" alt="Imagen publicación">` : ""}
+        <p>${escapeHtml(post.text)}</p>
+        <button class="like-btn ${liked ? "liked" : ""}" onclick="toggleLike(${index})" title="Me gusta">
+          ❤️ ${post.likes.length}
+        </button>
+        <div class="comment-section" id="comments-${index}">
+          ${post.comments.map(c => `<div class="comment"><strong>${c.user}:</strong> ${escapeHtml(c.text)}</div>`).join("")}
+          <input type="text" placeholder="Comentario (Enter para enviar)" onkeydown="handleComment(event, ${index})" />
+        </div>
+      `;
+      feed.appendChild(div);
+    });
+  }
+
+  // Escapar html para evitar inyección
+  function escapeHtml(text) {
+    return text.replace(/[&<>"']/g, function(m) {
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
+    });
+  }
+
+  // Toggle like
+  function toggleLike(postIndex) {
+    const posts = JSON.parse(localStorage.getItem("orange_posts") || "[]");
+    const user = sessionStorage.getItem("orange_logged");
+    const likes = posts[postIndex].likes;
+    const likePos = likes.indexOf(user);
+    if(likePos > -1) {
+      likes.splice(likePos, 1);
+    } else {
+      likes.push(user);
+    }
+    localStorage.setItem("orange_posts", JSON.stringify(posts));
+    loadFeed();
+  }
+
+  // Añadir comentario al post
+  function handleComment(e, postIndex) {
+    if(e.key === "Enter") {
+      const input = e.target;
+      const text = input.value.trim();
+      if(!text) return;
+      addComment(postIndex, text);
+      input.value = "";
+    }
+  }
+
+  function addComment(postIndex, text) {
+    const posts = JSON.parse(localStorage.getItem("orange_posts") || "[]");
+    const user = sessionStorage.getItem("orange_logged");
+    posts[postIndex].comments.push({user, text});
+    localStorage.setItem("orange_posts", JSON.stringify(posts));
+    loadFeed();
+  }
+
+  // Obtener perfil de usuario (ficticio o real)
+  function getUserProfile(user) {
+    if(fakeUsers.some(u => u.user === user)) {
+      return fakeUsers.find(u => u.user === user);
+    }
+    const profile = JSON.parse(localStorage.getItem(`orange_profile_${user}`) || '{}');
+    return {
+      user,
+      name: profile.name || user,
+      img: profile.profilePic || "https://cdn-icons-png.flaticon.com/512/149/149071.png"
+    };
+  }
+
+  // Amistad (bidireccional)
+  // Guardamos amigos como array en localStorage con clave: "orange_friends_<user>"
+  // Y solicitudes de amistad recibidas en "orange_requests_<user>"
+
+  // Obtener amigos actuales
+  function getFriends(user) {
+    return JSON.parse(localStorage.getItem(`orange_friends_${user}`) || "[]");
+  }
+
+  // Obtener solicitudes recibidas
+  function getFriendRequests(user) {
+    return JSON.parse(localStorage.getItem(`orange_requests_${user}`) || "[]");
+  }
+
+  // Mostrar solicitudes
+  function showFriendsRequests() {
+    document.getElementById("main").style.display = "none";
+    document.getElementById("friendsRequests").style.display = "block";
+    document.getElementById("usersList").style.display = "none";
+    document.getElementById("profile").style.display = "none";
+    loadFriendRequests();
+  }
+
+  // Cargar solicitudes en UI
+  function loadFriendRequests() {
+    const user = sessionStorage.getItem("orange_logged");
+    const requests = getFriendRequests(user);
+    const ul = document.getElementById("requestsList");
+    ul.innerHTML = "";
+    if(requests.length === 0) {
+      ul.innerHTML = "<li>No tienes solicitudes pendientes.</li>";
+      return;
+    }
+    requests.forEach(u => {
+      const profile = getUserProfile(u);
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <img src="${profile.img}" alt="${profile.name}" />
+        <strong>${profile.name} (@${profile.user})</strong>
+        <button onclick="acceptFriend('${profile.user}')">Aceptar</button>
+        <button onclick="rejectFriend('${profile.user}')">Rechazar</button>
+      `;
+      ul.appendChild(li);
+    });
+  }
+
+  // Aceptar solicitud
+  function acceptFriend(fromUser) {
+    const user = sessionStorage.getItem("orange_logged");
+    // Agregar ambos como amigos
+    addFriend(user, fromUser);
+    addFriend(fromUser, user);
+    // Quitar solicitud
+    removeRequest(user, fromUser);
+    loadFriendRequests();
+    alert("Ahora son amigos.");
+  }
+
+  // Rechazar solicitud
+  function rejectFriend(fromUser) {
+    const user = sessionStorage.getItem("orange_logged");
+    removeRequest(user, fromUser);
+    loadFriendRequests();
+  }
+
+  // Añadir amigo
+  function addFriend(user, friend) {
+    let friends = getFriends(user);
+    if(!friends.includes(friend)) {
+      friends.push(friend);
+      localStorage.setItem(`orange_friends_${user}`, JSON.stringify(friends));
+    }
+  }
+
+  // Quitar solicitud
+  function removeRequest(user, fromUser) {
+    let requests = getFriendRequests(user);
+    requests = requests.filter(u => u !== fromUser);
+    localStorage.setItem(`orange_requests_${user}`, JSON.stringify(requests));
+  }
+
+  // Buscar usuarios y mostrar resultados con botón para enviar invitación
+  function showUsersList() {
+    document.getElementById("main").style.display = "none";
+    document.getElementById("usersList").style.display = "block";
+    document.getElementById("profile").style.display = "none";
+    document.getElementById("friendsRequests").style.display = "none";
+    document.getElementById("searchUserInput").value = "";
+    document.getElementById("searchResults").innerHTML = "";
+  }
+
+  function searchUsers() {
+    const input = document.getElementById("searchUserInput").value.toLowerCase().trim();
+    const resultsDiv = document.getElementById("searchResults");
+    resultsDiv.innerHTML = "";
+    if(input.length < 1) return;
+    const user = sessionStorage.getItem("orange_logged");
+
+    // Buscar en usuarios ficticios y reales
+    let users = fakeUsers.filter(u => 
+      (u.user.toLowerCase().includes(input) || u.name.toLowerCase().includes(input)) 
+      && u.user !== user
+    );
+
+    // Buscar usuarios reales
+    for(let i=0; i<localStorage.length; i++) {
+      let key = localStorage.key(i);
+      if(key.startsWith("orange_user_")) {
+        const usr = key.replace("orange_user_", "");
+        if(usr !== user && (usr.toLowerCase().includes(input))) {
+          if(!users.some(u => u.user === usr)) {
+            users.push({user: usr, name: usr, img:"https://cdn-icons-png.flaticon.com/512/149/149071.png"});
+          }
+        }
+      }
+    }
+
+    if(users.length === 0) {
+      resultsDiv.innerHTML = "<p>No se encontraron usuarios.</p>";
+      return;
+    }
+
+    // Mostrar resultados
+    const friends = getFriends(user);
+    const requests = getFriendRequests(user);
+    users.forEach(u => {
+      const isFriend = friends.includes(u.user);
+      const hasRequestSent = getFriendRequests(u.user).includes(user);
+      const hasRequestReceived = requests.includes(u.user);
+      const li = document.createElement("li");
+      li.style.display = "flex";
+      li.style.alignItems = "center";
+      li.style.marginBottom = "12px";
+      li.innerHTML = `
+        <img src="${u.img}" alt="${u.name}" />
+        <div>
+          <strong>${u.name}</strong> <small>@${u.user}</small>
+        </div>
+      `;
+
+      const btn = document.createElement("button");
+      btn.style.marginLeft = "auto";
+
+      if(isFriend) {
+        btn.textContent = "Amigos";
+        btn.disabled = true;
+        btn.style.backgroundColor = "#aaa";
+      } else if(hasRequestSent) {
+        btn.textContent = "Solicitud enviada";
+        btn.disabled = true;
+        btn.style.backgroundColor = "#f9a825";
+      } else if(hasRequestReceived) {
+        btn.textContent = "Aceptar solicitud";
+        btn.onclick = () => {
+          acceptFriend(u.user);
+          searchUsers();
+        };
+        btn.style.backgroundColor = "#4caf50";
+        btn.style.color = "white";
+      } else {
+        btn.textContent = "Enviar invitación";
+        btn.onclick = () => {
+          sendFriendRequest(u.user);
+          searchUsers();
+        };
+        btn.style.backgroundColor = "#2196f3";
+        btn.style.color = "white";
+      }
+      li.appendChild(btn);
+      resultsDiv.appendChild(li);
+    });
+  }
+
+  // Enviar solicitud de amistad
+  function sendFriendRequest(toUser) {
+    const user = sessionStorage.getItem("orange_logged");
+    let requests = getFriendRequests(toUser);
+    if(!requests.includes(user)) {
+      requests.push(user);
+      localStorage.setItem(`orange_requests_${toUser}`, JSON.stringify(requests));
+      alert("Solicitud enviada.");
+    }
+  }
+
+  // Al cargar, verificar sesión
+  window.onload = () => {
+    if(sessionStorage.getItem("orange_logged")) {
+      loadApp();
+    } else {
+      showLogin();
+    }
+  };
+</script>
+</body>
+</html>
